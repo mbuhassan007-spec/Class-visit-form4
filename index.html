@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<title>استمارة زيارة صفية ذكية</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
+<style>
+body{background:#EEF3FA;font-family:'Cairo',Tahoma,Arial;margin:0;}
+#loginScreen{position:fixed;top:0;left:0;width:100vw;height:100vh;background:rgba(225,235,250,0.98);z-index:300;display:flex;align-items:center;justify-content:center;}
+.official-head{ text-align:center; padding:14px 0 2px 0; background:linear-gradient(90deg,#2E7DDE,#7BD8FF 80%); color:#fff; border-bottom:4px solid #31B6FF; margin-bottom:7px; display:none;}
+.official-head h1{font-size:19px;margin:7px 0 0 0;color:#fff;font-weight:900;letter-spacing:2px;}
+.official-head .flex-head{display:flex;flex-direction:column;align-items:center;gap:5px;}
+#schoolLogo{height:60px;max-width:120px;border-radius:12px;border:2px solid #06a;margin-bottom:6px;}
+#eduName,#schoolName{background:transparent;text-align:center;border:none;font-size:16px;font-weight:bold;color:#fff;width:100%;outline: none;}
+#eduName:focus,#schoolName:focus{background:#e6f9ff;color:#1976d2;}
+#logoEditBtn{padding:6px 15px;background:#2186f3;color:#fff;border:none;border-radius:8px;}
+.container{max-width:700px;margin:18px auto;background:#fff;padding:19px 10px 10px 10px;border-radius:13px;box-shadow:0 3px 22px #bdd1ed57;display:none;}
+.progress-wrap{margin:18px 0 11px 0;}
+.progressbar{background:#deeaff;border-radius:16px;height:18px;width:100%;overflow:hidden;}
+#progressInner{height:100%;width:0%;background:linear-gradient(90deg,#1976d2,#58e3fc,#31B8FC);transition:width 0.6s;}
+#progressText{text-align:center;margin-top:3px;font-size:14px;}
+fieldset{background:#f7fbff;border:1.1px solid #b8d2fa;border-radius:9px;padding:12px 9px;margin-bottom:13px;}
+.legend-main{color:#2196f3;font-size:16px;font-weight:bold;}
+.criteria-block{margin-bottom:12px;}
+.criteria-item{padding:8px 12px;display:flex;align-items:center;justify-content:space-between;background:#FCFEFF;border:1px solid #e4e8f5;border-radius:9px;margin-bottom:7px;}
+.criteria-info{flex:2;}
+.criteria-label{font-size:15.2px;color:#173F68;font-weight:900;}
+.subs-list{margin:5px 0 0 0;padding-right:15px;}
+.subs-list li{font-size:14px;color:#347;}
+input[type="number"]{width:43px;padding:5px;font-size:14px;border:1px solid #8ed0f8;border-radius:6px;}
+.shahid-inp{margin-top:4px;}
+input[type="file"]{font-size:12px;}
+button{padding:8px 16px;margin:3px 6px;font-size:15px;border-radius:7px;border:none;cursor:pointer;background:#2186f3;color:#fff;}
+.btn-bad{background:#d32f2f;}
+.btn-ok{background:#28a745;}
+.btn-yel{background:#ffc107;color:#222;}
+textarea {
+  width: 97%;
+  min-height: 130px;
+  padding:8px 7px;
+  font-size:15px;
+  border-radius:7px;
+  border:1.1px solid #90caf9;
+  resize:vertical;
+  margin-top:7px;
+  margin-bottom:7px;
+  line-height:1.7;
+  white-space: pre-wrap;
+  overflow:auto;
+}
+.textarea-print {
+  min-height:130px; padding:8px 7px; font-size:15px; border-radius:7px;
+  border:1.1px solid #90caf9; margin-bottom:7px; background:#f7fbff;
+  white-space:pre-wrap; line-height:1.7;
+}
+@media(max-width:760px){.container{padding:5px 2px;} .official-head h1{font-size:15px;}}
+</style>
+</head>
+<body dir="rtl">
+
+<div id="loginScreen">
+  <div style="background:#fff;padding:32px;border-radius:12px;box-shadow:0 3px 21px #bbb;">
+    <h4 style="text-align:center;">دخول الاستمارة الرسمية</h4>
+    <input id="userNameInp" placeholder="اسم المستخدم" style="width:210px;margin-bottom:10px;"><br>
+    <input id="userPassInp" type="password" placeholder="كلمة المرور" style="width:210px;"><br>
+    <button type="button" onclick="loginSubmit()" style="width:210px;">دخول</button>
+    <div id="loginErr" style="color:#d32f2f;font-size:13px;display:none;text-align:center;margin-top:5px;">
+      خطأ في اسم المستخدم أو كلمة المرور!
+    </div>
+  </div>
+</div>
+
+<div class="official-head" id="mainHeader">
+  <div class="flex-head">
+    <input type="file" id="logoInp" accept="image/*" style="display:none;" onchange="changeLogo(event)">
+    <img id="schoolLogo" src="https://cdn-icons-png.flaticon.com/512/167/167707.png" alt="شعار المدرسة">
+    <button id="logoEditBtn" type="button" onclick="document.getElementById('logoInp').click();">تغيير الشعار</button>
+    <input id="eduName" value="إدارة التعليم بالمنطقة الشرقية">
+    <input id="schoolName" value="مدرسة متوسطة القادسية">
+    <h1>استمارة زيارة صفية ذكية</h1>
+  </div>
+</div>
+<div class="container" id="mainContainer">
+  <div class="progress-wrap">
+    <div class="progressbar"><div id="progressInner"></div></div>
+    <div id="progressText">0% مكتمل</div>
+  </div>
+  <form id="visitForm" autocomplete="off">
+    <fieldset><legend class="legend-main">البيانات العامة</legend>
+      <div class="form-group"><label>اسم المعلم</label><input id="teacherName" required></div>
+      <div class="form-group"><label>اسم الزائر</label><input id="visitorName" required></div>
+      <div class="form-group"><label>تاريخ الزيارة</label><input type="date" id="visitDate" required></div>
+      <div class="form-group" style="display:flex;gap:15px;">
+        <div style="flex:1">
+          <label>الصف/الفصل</label>
+          <input id="className">
+        </div>
+        <div style="flex:1">
+          <label>عنوان الدرس</label>
+          <input id="lessonTitle">
+        </div>
+      </div>
+      <div class="form-group"><label>المادة</label><input id="subject"></div>
+    </fieldset>
+    <fieldset><legend class="legend-main">بنود التقييم</legend>
+      <div class="criteria-block" id="criteriaBlock"></div>
+      <div id="averageScore" style="font-size:16px; font-weight:bold; color:#1976d2; text-align:center; margin:12px 0 18px 0;"></div>
+    </fieldset>
+    <fieldset><legend class="legend-main">ملاحظات وتوصيات</legend>
+      <div class="form-group"><label>ملخص المعلم الذاتي</label><textarea id="selfEval"></textarea></div>
+      <div class="form-group"><label>ملاحظات الإدارة</label><textarea id="adminNote"></textarea></div>
+      <div class="form-group"><label>توصيات للإدارة أو المعلم</label><textarea id="recommend"></textarea></div>
+    </fieldset>
+    <div style="display:flex;justify-content:space-between;margin:22px 0 0 0;gap:15px;">
+      <div style="flex:1;text-align:right;">
+        <label>اسم المعلم:</label>
+        <input id="finalTeacherName" style="width:130px;">
+      </div>
+      <div style="flex:1;text-align:left;">
+        <label>توقيع المعلم:</label>
+        <input id="teacherSign" style="width:110px;">
+      </div>
+    </div>
+    <div style="display:flex;justify-content:space-between;margin:15px 0 15px 0;">
+      <div style="flex:1;text-align:right;">
+        <label>وكيل المدرسة:</label>
+        <input id="schoolDeputy" style="width:130px;" value="مصطفى بن أحمد بوحسن">
+      </div>
+      <div style="flex:1;text-align:left;">
+        <label>مدير المدرسة:</label>
+        <input id="schoolManager" style="width:130px;" value="يوسف بن أحمد الزقعان">
+      </div>
+    </div>
+    <div style="text-align:center;">
+      <button type="button" class="btn-ok" onclick="sendToWhatsApp()">إرسال التقييم للواتساب</button>
+      <button type="button" class="btn-yel" onclick="exportFullPDF()">طباعة / تصدير PDF</button>
+      <button type="button" class="btn-bad" onclick="resetForm()">إعادة تعيين النموذج</button>
+    </div>
+  </form>
+</div>
+<div id="toast"></div>
+<script>
+function loginSubmit() {
+  var user = document.getElementById('userNameInp')?.value?.trim() || "";
+  var pass = document.getElementById('userPassInp')?.value?.trim() || "";
+  if (user === 'admin' && pass === '1234') {
+    document.getElementById('loginScreen').style.display = "none";
+    document.getElementById('mainHeader').style.display = "block";
+    document.getElementById('mainContainer').style.display = "block";
+    document.getElementById('loginErr').style.display = "none";
+    if (localStorage.getItem('schoolLogo')) document.getElementById('schoolLogo').src = localStorage.getItem('schoolLogo');
+    if (localStorage.getItem('eduName')) document.getElementById('eduName').value = localStorage.getItem('eduName');
+    if (localStorage.getItem('schoolName')) document.getElementById('schoolName').value = localStorage.getItem('schoolName');
+    if (localStorage.getItem('schoolDeputy')) document.getElementById('schoolDeputy').value = localStorage.getItem('schoolDeputy');
+    if (localStorage.getItem('schoolManager')) document.getElementById('schoolManager').value = localStorage.getItem('schoolManager');
+  } else {
+    document.getElementById('loginErr').style.display = "block";
+  }
+}
+function changeLogo(event) {
+  var inp = event.target;
+  if (inp.files && inp.files[0]) {
+    var reader = new FileReader();
+    reader.onload = function (e) {
+      document.getElementById('schoolLogo').src = e.target.result;
+      localStorage.setItem('schoolLogo', e.target.result);
+    }
+    reader.readAsDataURL(inp.files[0]);
+  }
+}
+document.addEventListener('DOMContentLoaded', function () {
+  document.getElementById('eduName').addEventListener('input', function () { localStorage.setItem('eduName', this.value); });
+  document.getElementById('schoolName').addEventListener('input', function () { localStorage.setItem('schoolName', this.value); });
+  document.getElementById('schoolDeputy').addEventListener('input', function () { localStorage.setItem('schoolDeputy', this.value); });
+  document.getElementById('schoolManager').addEventListener('input', function () { localStorage.setItem('schoolManager', this.value); });
+});
+
+const criteriaData = [
+  {
+    label: "تهيئة الدرس",
+    subs: [
+      {text:"تهيئة الطلاب نفسيًا وذهنيًا", witness:true},
+      {text:"استخدام وسائل جذب وتشويق", witness:true},
+      {text:"الربط بين الدرس وحياة الطلاب", witness:false}
+    ]
+  },
+  {
+    label: "إدارة الصف",
+    subs: [
+      {text:"الانضباط وتنظيم الفصل", witness:false},
+      {text:"توزيع الأدوار بفعالية", witness:true},
+      {text:"التفاعل مع المواقف المفاجئة", witness:false}
+    ]
+  },
+  {
+    label: "توظيف الوسائل التعليمية",
+    subs: [
+      {text:"استخدام وسائل حديثة ملائمة", witness:true},
+      {text:"دمج التقنية وأدوات العرض", witness:true},
+      {text:"استخدام مصادر حسية وبصرية", witness:false}
+    ]
+  },
+  {
+    label: "تفعيل التعليم النشط",
+    subs: [
+      {text:"تنويع النشاطات والأساليب", witness:true},
+      {text:"تقديم تدريبات عملية للطلاب", witness:true},
+      {text:"تشجيع الحوار والعمل الجماعي", witness:false}
+    ]
+  },
+  {
+    label: "تفاعل الطلاب",
+    subs: [
+      {text:"مشاركة جميع الطلبة بالدرس", witness:false},
+      {text:"تشجيع المبادرات والإنجازات الفردية", witness:true},
+      {text:"طرح أسئلة محفزة ومحاورة فعالة", witness:false}
+    ]
+  },
+  {
+    label: "إدارة الوقت",
+    subs: [
+      {text:"توزيع الوقت على فقرات الدرس", witness:false},
+      {text:"عدم الإطالة غير الضرورية", witness:false},
+      {text:"تخصيص وقت للتقييم الذاتي", witness:true}
+    ]
+  },
+  {
+    label: "الأدوات المساندة في عملية التعليم والتعلم",
+    subs: [
+      {text:"أدوات تحليل الأداء والاختبارات التشخيصية والمتابعة الدورية للتحصيل الدراسي للطلاب (أوراق عمل، تقارير)", witness:true},
+      {text:"المنصات التعليمية الرقمية (مثل منصة مدرستي) وتقديم الواجبات والتواصل مع الطلاب وأولياء الأمور", witness:true},
+      {text:"برامج تدريبية للمعلمين، أو جلسات تبادل خبرات تطويرية بين الزملاء (شركة المجتمع المهني)", witness:true},
+      {text:"وسائل التواصل مع أولياء الأمور (رسائل، اجتماعات أو أنظمة إلكترونية)", witness:false},
+      {text:"تحليل نتائج التعلم (أدوات رقمية أو ورقية لتحليل النتائج واتخاذ قرارات علاجية)", witness:true},
+      {text:"توظيف كتاب الطالب وربط المقررات والأنشطة والوسائل التعليمية بالكتاب المدرسي", witness:false}
+    ]
+  }
+];
+
+function renderCriteria(){
+  let html='';
+  criteriaData.forEach((c, i)=>{
+    html+=`<div class="criteria-item"><div class="criteria-info"><div class="criteria-label">${c.label}</div>
+      <ul class="subs-list">
+        ${c.subs.map((s,j)=>`<li>
+        ${s.text}
+        <span style="margin-right:8px;font-weight:bold;">درجة: 
+        <input type="number" min="1" max="5" id="score${i}_${j}" style="width:38px" value="5" onchange="updateProgress()"></span>
+        ${s.witness?('<span class="shahid-inp">[شاهد: <input type="file" id="witness'+i+'_'+j+'" accept="image/*,application/pdf"></span>]'):""}
+        </li>`).join('')}
+      </ul>
+      </div></div></div>`;
+  });
+  document.getElementById('criteriaBlock').innerHTML=html;
+  updateProgress();
+}
+renderCriteria();
+
+function updateProgress(){
+  let total=0, filled=0, max=0, sum=0, nScores=0;
+  criteriaData.forEach((c,i)=>{
+    c.subs.forEach((s,j)=>{
+      max++;
+      let v = document.getElementById('score'+i+'_'+j);
+      if (v && v.value) {
+        filled++;
+        sum += parseInt(v.value) || 0;
+        nScores++;
+      }
+    });
+  });
+  let percent = Math.round(100*filled/max);
+  document.getElementById('progressInner').style.width = percent + '%';
+  document.getElementById('progressText').innerText = percent+"% مكتمل";
+  // المتوسط
+  let avg = nScores ? (sum / nScores).toFixed(2) : '0.00';
+  document.getElementById('averageScore').innerText = "متوسط الدرجة الكلي: " + avg + " / 5";
+}
+
+// تحويل textarea إلى عناصر نصية تظهر في الطباعة/PDF
+function exportFullPDF() {
+  let ids = ["selfEval", "adminNote", "recommend"];
+  let divs = [];
+  ids.forEach(id => {
+    let textarea = document.getElementById(id);
+    if(textarea){
+      let div = document.createElement("div");
+      div.className = "textarea-print";
+      div.innerHTML = textarea.value.replace(/\n/g, "<br>");
+      textarea.style.display = "none";
+      textarea.parentNode.insertBefore(div, textarea.nextSibling);
+      divs.push({div: div, textarea: textarea});
+    }
+  });
+
+  let el = document.getElementById('mainContainer');
+  let opt = {
+    margin: 0,
+    filename: 'استمارة_زيارة_صفية.pdf',
+    image: { type: 'jpeg', quality: 0.98 },
+    html2canvas: { scale: 3, useCORS: true, scrollY: 0 },
+    jsPDF: { unit: 'cm', format: 'a4', orientation: 'portrait' }
+  };
+  html2pdf().set(opt).from(el).save().then(()=>{
+    divs.forEach(pair=>{
+      pair.textarea.style.display = "";
+      pair.div.remove();
+    });
+  });
+}
+
+function sendToWhatsApp() {
+  let teacher = document.getElementById('teacherName').value || "";
+  let visitor = document.getElementById('visitorName').value || "";
+  let date = document.getElementById('visitDate').value || "";
+  let classN = document.getElementById('className').value || "";
+  let lessonTitle = document.getElementById('lessonTitle').value || "";
+  let subject = document.getElementById('subject').value || "";
+  let finalTeacher = document.getElementById('finalTeacherName').value || "";
+  let teacherSign = document.getElementById('teacherSign').value || "";
+  let deputy = document.getElementById('schoolDeputy').value || "";
+  let manager = document.getElementById('schoolManager').value || "";
+  let sum=0, nScores=0;
+  criteriaData.forEach((c,i)=>{
+    c.subs.forEach((s,j)=>{
+      let v = document.getElementById('score'+i+'_'+j);
+      if (v && v.value) {
+        sum += parseInt(v.value) || 0;
+        nScores++;
+      }
+    });
+  });
+  let avg = nScores ? (sum / nScores).toFixed(2) : '0.00';
+  let scores = "";
+  for(let i=0;i<criteriaData.length;i++){
+    scores += criteriaData[i].label+":\n"
+    for(let j=0;j<criteriaData[i].subs.length;j++){
+      let val=document.getElementById('score'+i+'_'+j).value;
+      scores+= "   "+criteriaData[i].subs[j].text+": "+val+"/5\n";
+    }
+  }
+  let msg =
+    "استمارة زيارة صفية:\n"+
+    "المعلم: " + teacher + "\n" +
+    "اسم المعلم النهائي: " + finalTeacher + "\n" +
+    "توقيع المعلم: " + teacherSign + "\n" +
+    "الزائر: " + visitor + "\n" +
+    "التاريخ: " + date + "\n" +
+    "الصف/الفصل: " + classN + "\n" +
+    "عنوان الدرس: " + lessonTitle + "\n" +
+    "المادة: " + subject + "\n" +
+    "درجات التقييم:\n" + scores +
+    "متوسط الدرجة الكلي: " + avg + " / 5\n" +
+    "وكيل المدرسة: " + deputy + "\n" +
+    "مدير المدرسة: " + manager;
+  let url = "https://wa.me/?text=" + encodeURIComponent(msg);
+  window.open(url, "_blank");
+}
+function resetForm(){
+  if(!confirm("هل أنت متأكد من إعادة تعيين جميع البيانات؟")) return;
+  document.getElementById('visitForm').reset();
+  renderCriteria();
+}
+</script>
+<p style="text-align:center; color:gray; font-size:14px; margin:18px 0 2px 0;">
+  جميع حقوق التنفيذ والتصميم محفوظة لمصطفى بوحسن &copy; 2025
+</p>
+</body>
+</html>
